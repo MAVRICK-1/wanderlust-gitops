@@ -22,8 +22,8 @@ WORKDIR /app
 # Copy built assets and dependencies from frontend-builder stage
 COPY --from=frontend-builder /app .
 
-# Copy the .env.sample file to .env.local
-COPY .env.docker .env.local
+# VITE_API_PATH comes from the environment at runtime (Kubernetes ConfigMap),
+# so no .env file is baked into the image.
 
 # Expose port 5173 for the Node.js application
 EXPOSE 5173
