@@ -3,26 +3,26 @@ kind: Kustomization
 namespace: wanderlust
 
 resources:
-  - namespace.yaml
-  - config.yaml
-  - mongodb.yaml
-  - redis.yaml
-  - backend.yaml
-  - frontend.yaml
-  - ingress.yaml
-  - seed/seed-job.yaml
+- namespace.yaml
+- config.yaml
+- mongodb.yaml
+- redis.yaml
+- backend.yaml
+- frontend.yaml
+- ingress.yaml
+- seed/seed-job.yaml
 
 configMapGenerator:
-  - name: seed-posts
-    files:
-      - seed/sample_posts.json
+- files:
+  - seed/sample_posts.json
+  name: seed-posts
 
 # The GitOps workflow (.github/workflows/gitops.yml) rewrites these after
 # each image build. ArgoCD sees the commit and rolls out the new tags.
 images:
-  - name: wanderlust-backend
-    newName: trainwithshubham/wanderlust-backend-beta
-    newTag: v2.1
-  - name: wanderlust-frontend
-    newName: trainwithshubham/wanderlust-frontend-beta
-    newTag: v2.2
+- name: wanderlust-backend
+  newName: trainwithshubham/wanderlust-backend-beta
+  newTag: v2.1
+- name: wanderlust-frontend
+  newName: ghcr.io/mavrick-1/wanderlust-frontend
+  newTag: 319cd8a9247c996067184ac79d76e8b926dc6964
