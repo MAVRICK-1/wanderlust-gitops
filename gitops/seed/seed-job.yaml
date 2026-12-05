@@ -1,4 +1,4 @@
-# Loads the sample posts into MongoDB after every ArgoCD sync.
+# Loads the sample posts into MongoDB on every ArgoCD sync (it waits for Mongo itself).
 # --mode=upsert keys on _id, so re-running never creates duplicates
 # and leaves posts created in the app untouched. Afterwards the backend's
 # Redis post cache (which never expires) is cleared so the API sees the data.
@@ -7,7 +7,7 @@ kind: Job
 metadata:
   name: seed-posts
   annotations:
-    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook: Sync
     argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
 spec:
   backoffLimit: 6

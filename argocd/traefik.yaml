@@ -21,6 +21,11 @@ spec:
         service:
           spec:
             type: NodePort
+        providers:
+          kubernetesIngress:
+            # NodePort services have no load-balancer address; report the node
+            # IPs instead, or ArgoCD keeps the Ingress (and the app) "Progressing".
+            reportNodeInternalIPs: true
         ports:
           web:
             nodePort: 30080
