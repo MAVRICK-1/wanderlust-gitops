@@ -21,8 +21,8 @@ configMapGenerator:
 # each image build. ArgoCD sees the commit and rolls out the new tags.
 images:
 - name: wanderlust-backend
-  newName: trainwithshubham/wanderlust-backend-beta
-  newTag: v2.1
+  newName: ghcr.io/mavrick-1/wanderlust-backend
+  newTag: 319cd8a9247c996067184ac79d76e8b926dc6964
 - name: wanderlust-frontend
   newName: ghcr.io/mavrick-1/wanderlust-frontend
   newTag: 319cd8a9247c996067184ac79d76e8b926dc6964
