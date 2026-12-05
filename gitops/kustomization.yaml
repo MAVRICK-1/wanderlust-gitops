@@ -1,0 +1,27 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: wanderlust
+
+resources:
+  - namespace.yaml
+  - config.yaml
+  - mongodb.yaml
+  - redis.yaml
+  - backend.yaml
+  - frontend.yaml
+  - seed/seed-job.yaml
+
+configMapGenerator:
+  - name: seed-posts
+    files:
+      - seed/sample_posts.json
+
+# The GitOps workflow (.github/workflows/gitops.yml) rewrites these after
+# each image build. ArgoCD sees the commit and rolls out the new tags.
+images:
+  - name: wanderlust-backend
+    newName: trainwithshubham/wanderlust-backend-beta
+    newTag: v2.1
+  - name: wanderlust-frontend
+    newName: trainwithshubham/wanderlust-frontend-beta
+    newTag: v2.2
