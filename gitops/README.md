@@ -19,17 +19,20 @@ This installs ArgoCD, registers `argocd/application.yaml`, and waits until the
 app is Synced and Healthy. ArgoCD then owns everything in `gitops/`:
 auto-sync, prune, and self-heal are on.
 
-- Frontend: `http://<node-ip>:31000`, backend: `http://<node-ip>:31100`
+- App (through the Traefik ingress): **http://wanderlust.localhost** on `--kind`,
+  `http://<node-ip>:30080` elsewhere. `/api/*` goes to the backend, the rest to
+  the frontend, so `http://wanderlust.localhost/api/posts` checks the backend.
+- Direct NodePorts are still there for debugging: frontend `:31000`, backend `:31100`
 - ArgoCD UI: `kubectl -n argocd port-forward svc/argocd-server 8080:443`,
   then https://localhost:8080 (the script prints the admin password)
 
 Remove the app: `./deploy.sh --destroy`
 
-## Before the first deploy on a real cluster
+## Ingress
 
-Set the addresses in `gitops/config.yaml` to your node's IP
-(`VITE_API_PATH` is called from the browser, so it must be reachable from it),
-then commit and push. The defaults (`localhost`) work for `--kind`.
+`argocd/traefik.yaml` makes ArgoCD install Traefik as the ingress controller,
+and `gitops/ingress.yaml` routes to the app. The frontend calls `/api` on its
+own origin, so the same config works on any host name or IP.
 
 ## After the first CI run
 

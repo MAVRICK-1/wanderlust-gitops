@@ -9,6 +9,7 @@ resources:
   - redis.yaml
   - backend.yaml
   - frontend.yaml
+  - ingress.yaml
   - seed/seed-job.yaml
 
 configMapGenerator:

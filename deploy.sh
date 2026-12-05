@@ -15,7 +15,7 @@ log() { printf '\n\033[1;34m==> %s\033[0m\n' "$*"; }
 
 if [[ "${1:-}" == "--destroy" ]]; then
   log "Removing the WanderLust app (ArgoCD prunes its resources)"
-  kubectl delete -f argocd/application.yaml --ignore-not-found --wait=true
+  kubectl delete -f argocd/application.yaml -f argocd/traefik.yaml --ignore-not-found --wait=true
   kubectl delete namespace wanderlust --ignore-not-found
   exit 0
 fi
@@ -29,8 +29,9 @@ apiVersion: kind.x-k8s.io/v1alpha4
 nodes:
   - role: control-plane
     extraPortMappings:
-      - {containerPort: 31000, hostPort: 31000}  # frontend
-      - {containerPort: 31100, hostPort: 31100}  # backend
+      - {containerPort: 30080, hostPort: 80}     # ingress → http://wanderlust.localhost
+      - {containerPort: 31000, hostPort: 31000}  # frontend (direct)
+      - {containerPort: 31100, hostPort: 31100}  # backend (direct)
 KIND
   fi
   kubectl config use-context "kind-$CLUSTER_NAME"
@@ -46,7 +47,8 @@ kubectl -n argocd rollout status deploy/argocd-server --timeout=300s
 kubectl -n argocd rollout status deploy/argocd-repo-server --timeout=300s
 kubectl -n argocd rollout status statefulset/argocd-application-controller --timeout=300s
 
-log "Registering the WanderLust application"
+log "Registering the ingress controller (Traefik) and the WanderLust application"
+kubectl apply -f argocd/traefik.yaml
 kubectl apply -f argocd/application.yaml
 
 log "Waiting for ArgoCD to sync (first image pulls can take a few minutes)"
@@ -61,8 +63,9 @@ pass=$(kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.d
 cat <<DONE
 
 Done.
-  App:      http://<node-ip>:31000   (frontend)   http://<node-ip>:31100 (backend)
-            on --kind: http://localhost:31000
+  App:      http://<node-ip>:30080              (through the ingress)
+            on --kind: http://wanderlust.localhost
+            backend check: <app-url>/api/posts
   ArgoCD:   kubectl -n argocd port-forward svc/argocd-server 8080:443
             then https://localhost:8080   user: admin   password: $pass
 
