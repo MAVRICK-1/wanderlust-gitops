@@ -22,7 +22,7 @@ configMapGenerator:
 images:
 - name: wanderlust-backend
   newName: ghcr.io/mavrick-1/wanderlust-backend
-  newTag: 319cd8a9247c996067184ac79d76e8b926dc6964
+  newTag: 5c31674803afcd120fb880e4f4c09e2840197ff8
 - name: wanderlust-frontend
   newName: ghcr.io/mavrick-1/wanderlust-frontend
-  newTag: 319cd8a9247c996067184ac79d76e8b926dc6964
+  newTag: 5c31674803afcd120fb880e4f4c09e2840197ff8
